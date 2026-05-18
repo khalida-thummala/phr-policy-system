@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: phr_policy_db
+      MYSQL_ROOT_PASSWORD: mysql@1234
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+
+  backend:
+    build: ./backend
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASS=mysql@1234
+      - DB_NAME=phr_policy_db
+      - JWT_SECRET=supersecretkey
+      - ENCRYPTION_KEY=d7e7c9f8a4b2c3d1e5f6g7h8i9j0k1l2
+    depends_on:
+      - db
+
+volumes:
+  db_data:
